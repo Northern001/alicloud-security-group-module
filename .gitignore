@@ -1,0 +1,18 @@
+# Terraform working files
+.terraform/
+*.tfstate
+*.tfstate.*
+plan.bin
+tfplan
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Example working outputs
+/examples/basic/plan.json
+/examples/basic/tfplan.bin

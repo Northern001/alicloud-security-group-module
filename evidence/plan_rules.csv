@@ -1,0 +1,12 @@
+address,group,direction,protocol,port_range,source,description
+module.security_group.alicloud_security_group_rule.app_egress_https,sg_app,egress,tcp,443/443,cidr:0.0.0.0/0,app: egress 443 for image pulls and domestic third-party APIs
+module.security_group.alicloud_security_group_rule.app_egress_vpc,sg_app,egress,all,-1/-1,cidr:172.16.0.0/16,app: egress inside VPC only
+module.security_group.alicloud_security_group_rule.app_ingress_bastion_22,sg_app,ingress,tcp,22/22,sg:sg_bastion,app: 22 from sg_bastion
+"module.security_group.alicloud_security_group_rule.app_ingress_lb_8000[""172.16.1.0/24""]",sg_app,ingress,tcp,8000/8000,cidr:172.16.1.0/24,app: 8000 from load balancer 172.16.1.0/24
+module.security_group.alicloud_security_group_rule.bastion_egress_vpc,sg_bastion,egress,all,-1/-1,cidr:172.16.0.0/16,bastion: egress inside VPC only
+"module.security_group.alicloud_security_group_rule.bastion_ingress_admin_22[""198.51.100.0/24""]",sg_bastion,ingress,tcp,22/22,cidr:198.51.100.0/24,bastion: 22 from admin 198.51.100.0/24
+"module.security_group.alicloud_security_group_rule.bastion_ingress_admin_443[""198.51.100.0/24""]",sg_bastion,ingress,tcp,443/443,cidr:198.51.100.0/24,bastion: 443 from admin 198.51.100.0/24
+module.security_group.alicloud_security_group_rule.data_egress_vpc,sg_data,egress,all,-1/-1,cidr:172.16.0.0/16,data: egress inside VPC only
+module.security_group.alicloud_security_group_rule.data_ingress_app_5432,sg_data,ingress,tcp,5432/5432,sg:sg_app,data: 5432 PostgreSQL from sg_app
+module.security_group.alicloud_security_group_rule.data_ingress_app_6379,sg_data,ingress,tcp,6379/6379,sg:sg_app,data: 6379 Redis from sg_app
+module.security_group.alicloud_security_group_rule.data_ingress_bastion_5432,sg_data,ingress,tcp,5432/5432,sg:sg_bastion,data: 5432 PostgreSQL ops from sg_bastion

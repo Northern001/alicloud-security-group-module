@@ -1,0 +1,214 @@
+$ terraform plan -input=false -var-file=invalid.admin_cidrs.tfvars
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform planned the following actions, but then encountered a problem:
+
+  # module.security_group.alicloud_security_group.sg_app will be created
+  + resource "alicloud_security_group" "sg_app" {
+      + create_time         = (known after apply)
+      + description         = "Application nodes"
+      + id                  = (known after apply)
+      + inner_access        = (known after apply)
+      + inner_access_policy = (known after apply)
+      + name                = (known after apply)
+      + resource_group_id   = (known after apply)
+      + security_group_name = "sg_app"
+      + security_group_type = (known after apply)
+      + vpc_id              = "vpc-bp1example0000000000"
+    }
+
+  # module.security_group.alicloud_security_group.sg_bastion will be created
+  + resource "alicloud_security_group" "sg_bastion" {
+      + create_time         = (known after apply)
+      + description         = "Bastion host"
+      + id                  = (known after apply)
+      + inner_access        = (known after apply)
+      + inner_access_policy = (known after apply)
+      + name                = (known after apply)
+      + resource_group_id   = (known after apply)
+      + security_group_name = "sg_bastion"
+      + security_group_type = (known after apply)
+      + vpc_id              = "vpc-bp1example0000000000"
+    }
+
+  # module.security_group.alicloud_security_group.sg_data will be created
+  + resource "alicloud_security_group" "sg_data" {
+      + create_time         = (known after apply)
+      + description         = "Database and cache nodes"
+      + id                  = (known after apply)
+      + inner_access        = (known after apply)
+      + inner_access_policy = (known after apply)
+      + name                = (known after apply)
+      + resource_group_id   = (known after apply)
+      + security_group_name = "sg_data"
+      + security_group_type = (known after apply)
+      + vpc_id              = "vpc-bp1example0000000000"
+    }
+
+  # module.security_group.alicloud_security_group_rule.app_egress_https will be created
+  + resource "alicloud_security_group_rule" "app_egress_https" {
+      + cidr_ip                = "0.0.0.0/0"
+      + description            = "app: egress 443 for image pulls and domestic third-party APIs"
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + nic_type               = (known after apply)
+      + policy                 = "accept"
+      + port_range             = "443/443"
+      + prefix_list_id         = (known after apply)
+      + priority               = 1
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + type                   = "egress"
+    }
+
+  # module.security_group.alicloud_security_group_rule.app_egress_vpc will be created
+  + resource "alicloud_security_group_rule" "app_egress_vpc" {
+      + cidr_ip                = "172.16.0.0/16"
+      + description            = "app: egress inside VPC only"
+      + id                     = (known after apply)
+      + ip_protocol            = "all"
+      + nic_type               = (known after apply)
+      + policy                 = "accept"
+      + port_range             = "-1/-1"
+      + prefix_list_id         = (known after apply)
+      + priority               = 1
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + type                   = "egress"
+    }
+
+  # module.security_group.alicloud_security_group_rule.app_ingress_bastion_22 will be created
+  + resource "alicloud_security_group_rule" "app_ingress_bastion_22" {
+      + description              = "app: 22 from sg_bastion"
+      + id                       = (known after apply)
+      + ip_protocol              = "tcp"
+      + nic_type                 = (known after apply)
+      + policy                   = "accept"
+      + port_range               = "22/22"
+      + prefix_list_id           = (known after apply)
+      + priority                 = 1
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + source_security_group_id = (known after apply)
+      + type                     = "ingress"
+    }
+
+  # module.security_group.alicloud_security_group_rule.app_ingress_lb_8000["172.16.1.0/24"] will be created
+  + resource "alicloud_security_group_rule" "app_ingress_lb_8000" {
+      + cidr_ip                = "172.16.1.0/24"
+      + description            = "app: 8000 from load balancer 172.16.1.0/24"
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + nic_type               = (known after apply)
+      + policy                 = "accept"
+      + port_range             = "8000/8000"
+      + prefix_list_id         = (known after apply)
+      + priority               = 1
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + type                   = "ingress"
+    }
+
+  # module.security_group.alicloud_security_group_rule.bastion_egress_vpc will be created
+  + resource "alicloud_security_group_rule" "bastion_egress_vpc" {
+      + cidr_ip                = "172.16.0.0/16"
+      + description            = "bastion: egress inside VPC only"
+      + id                     = (known after apply)
+      + ip_protocol            = "all"
+      + nic_type               = (known after apply)
+      + policy                 = "accept"
+      + port_range             = "-1/-1"
+      + prefix_list_id         = (known after apply)
+      + priority               = 1
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + type                   = "egress"
+    }
+
+  # module.security_group.alicloud_security_group_rule.data_egress_vpc will be created
+  + resource "alicloud_security_group_rule" "data_egress_vpc" {
+      + cidr_ip                = "172.16.0.0/16"
+      + description            = "data: egress inside VPC only"
+      + id                     = (known after apply)
+      + ip_protocol            = "all"
+      + nic_type               = (known after apply)
+      + policy                 = "accept"
+      + port_range             = "-1/-1"
+      + prefix_list_id         = (known after apply)
+      + priority               = 1
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + type                   = "egress"
+    }
+
+  # module.security_group.alicloud_security_group_rule.data_ingress_app_5432 will be created
+  + resource "alicloud_security_group_rule" "data_ingress_app_5432" {
+      + description              = "data: 5432 PostgreSQL from sg_app"
+      + id                       = (known after apply)
+      + ip_protocol              = "tcp"
+      + nic_type                 = (known after apply)
+      + policy                   = "accept"
+      + port_range               = "5432/5432"
+      + prefix_list_id           = (known after apply)
+      + priority                 = 1
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + source_security_group_id = (known after apply)
+      + type                     = "ingress"
+    }
+
+  # module.security_group.alicloud_security_group_rule.data_ingress_app_6379 will be created
+  + resource "alicloud_security_group_rule" "data_ingress_app_6379" {
+      + description              = "data: 6379 Redis from sg_app"
+      + id                       = (known after apply)
+      + ip_protocol              = "tcp"
+      + nic_type                 = (known after apply)
+      + policy                   = "accept"
+      + port_range               = "6379/6379"
+      + prefix_list_id           = (known after apply)
+      + priority                 = 1
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + source_security_group_id = (known after apply)
+      + type                     = "ingress"
+    }
+
+  # module.security_group.alicloud_security_group_rule.data_ingress_bastion_5432 will be created
+  + resource "alicloud_security_group_rule" "data_ingress_bastion_5432" {
+      + description              = "data: 5432 PostgreSQL ops from sg_bastion"
+      + id                       = (known after apply)
+      + ip_protocol              = "tcp"
+      + nic_type                 = (known after apply)
+      + policy                   = "accept"
+      + port_range               = "5432/5432"
+      + prefix_list_id           = (known after apply)
+      + priority                 = 1
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + source_security_group_id = (known after apply)
+      + type                     = "ingress"
+    }
+
+Plan: 12 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + sg_app_id     = (known after apply)
+  + sg_bastion_id = (known after apply)
+  + sg_data_id    = (known after apply)
+
+Error: Invalid value for variable
+
+  on main.tf line 52, in module "security_group":
+  52:   admin_cidrs = var.admin_cidrs
+    ├────────────────
+    │ var.admin_cidrs is list of string with 1 element
+
+admin_cidrs must list the administration CIDRs explicitly and must not
+contain 0.0.0.0/0 or ::/0.
+
+This was checked by the validation rule at
+..\..\modules\security_group\variables.tf:35,3-13.
+exit code: 1

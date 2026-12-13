@@ -1,0 +1,17 @@
+Rule matrix vs terraform plan
+========================================================================
+
+PASS module.security_group.alicloud_security_group_rule.app_ingress_lb_8000["172.16.1.0/24"]: ingress/tcp 8000/8000 source=cidr:172.16.1.0/24
+PASS module.security_group.alicloud_security_group_rule.app_ingress_bastion_22: ingress/tcp 22/22 source=sg:sg_bastion
+PASS module.security_group.alicloud_security_group_rule.data_ingress_app_5432: ingress/tcp 5432/5432 source=sg:sg_app
+PASS module.security_group.alicloud_security_group_rule.data_ingress_app_6379: ingress/tcp 6379/6379 source=sg:sg_app
+PASS module.security_group.alicloud_security_group_rule.data_ingress_bastion_5432: ingress/tcp 5432/5432 source=sg:sg_bastion
+PASS module.security_group.alicloud_security_group_rule.bastion_ingress_admin_22["198.51.100.0/24"]: ingress/tcp 22/22 source=cidr:198.51.100.0/24
+PASS module.security_group.alicloud_security_group_rule.bastion_ingress_admin_443["198.51.100.0/24"]: ingress/tcp 443/443 source=cidr:198.51.100.0/24
+PASS module.security_group.alicloud_security_group_rule.app_egress_vpc: egress/all -1/-1 source=cidr:172.16.0.0/16
+PASS module.security_group.alicloud_security_group_rule.app_egress_https: egress/tcp 443/443 source=cidr:0.0.0.0/0
+PASS module.security_group.alicloud_security_group_rule.data_egress_vpc: egress/all -1/-1 source=cidr:172.16.0.0/16
+PASS module.security_group.alicloud_security_group_rule.bastion_egress_vpc: egress/all -1/-1 source=cidr:172.16.0.0/16
+PASS AC3: sg_data ingress rules come only from security groups (no CIDR sources)
+
+Summary: 11/11 rule instances match; ALL PASS
