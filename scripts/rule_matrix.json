@@ -5,8 +5,13 @@
     "direction": "ingress",
     "protocol": "tcp",
     "port": "8000/8000",
-    "source": {"kind": "cidr_list", "var": "lb_cidrs"},
-    "purpose": "app: 8000 from load balancer {cidr}"
+    "source": {
+      "kind": "cidr_list",
+      "var": "lb_cidrs"
+    },
+    "purpose": "app: 8000 from load balancer {cidr}",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "app_ingress_bastion_22",
@@ -14,8 +19,13 @@
     "direction": "ingress",
     "protocol": "tcp",
     "port": "22/22",
-    "source": {"kind": "sg", "group": "sg_bastion"},
-    "purpose": "app: 22 from sg_bastion"
+    "source": {
+      "kind": "sg",
+      "group": "sg_bastion"
+    },
+    "purpose": "app: 22 from sg_bastion",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "data_ingress_app_5432",
@@ -23,8 +33,13 @@
     "direction": "ingress",
     "protocol": "tcp",
     "port": "5432/5432",
-    "source": {"kind": "sg", "group": "sg_app"},
-    "purpose": "data: 5432 PostgreSQL from sg_app"
+    "source": {
+      "kind": "sg",
+      "group": "sg_app"
+    },
+    "purpose": "data: 5432 PostgreSQL from sg_app",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "data_ingress_app_6379",
@@ -32,8 +47,13 @@
     "direction": "ingress",
     "protocol": "tcp",
     "port": "6379/6379",
-    "source": {"kind": "sg", "group": "sg_app"},
-    "purpose": "data: 6379 Redis from sg_app"
+    "source": {
+      "kind": "sg",
+      "group": "sg_app"
+    },
+    "purpose": "data: 6379 Redis from sg_app",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "data_ingress_bastion_5432",
@@ -41,8 +61,13 @@
     "direction": "ingress",
     "protocol": "tcp",
     "port": "5432/5432",
-    "source": {"kind": "sg", "group": "sg_bastion"},
-    "purpose": "data: 5432 PostgreSQL ops from sg_bastion"
+    "source": {
+      "kind": "sg",
+      "group": "sg_bastion"
+    },
+    "purpose": "data: 5432 PostgreSQL ops from sg_bastion",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "bastion_ingress_admin_22",
@@ -50,8 +75,13 @@
     "direction": "ingress",
     "protocol": "tcp",
     "port": "22/22",
-    "source": {"kind": "cidr_list", "var": "admin_cidrs"},
-    "purpose": "bastion: 22 from admin {cidr}"
+    "source": {
+      "kind": "cidr_list",
+      "var": "admin_cidrs"
+    },
+    "purpose": "bastion: 22 from admin {cidr}",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "bastion_ingress_admin_443",
@@ -59,8 +89,13 @@
     "direction": "ingress",
     "protocol": "tcp",
     "port": "443/443",
-    "source": {"kind": "cidr_list", "var": "admin_cidrs"},
-    "purpose": "bastion: 443 from admin {cidr}"
+    "source": {
+      "kind": "cidr_list",
+      "var": "admin_cidrs"
+    },
+    "purpose": "bastion: 443 from admin {cidr}",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "app_egress_vpc",
@@ -68,8 +103,13 @@
     "direction": "egress",
     "protocol": "all",
     "port": "-1/-1",
-    "source": {"kind": "cidr_var", "var": "vpc_cidr"},
-    "purpose": "app: egress inside VPC only"
+    "source": {
+      "kind": "cidr_var",
+      "var": "vpc_cidr"
+    },
+    "purpose": "app: egress inside VPC only",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "app_egress_https",
@@ -77,8 +117,13 @@
     "direction": "egress",
     "protocol": "tcp",
     "port": "443/443",
-    "source": {"kind": "cidr_fixed", "cidr": "0.0.0.0/0"},
-    "purpose": "app: egress 443 for image pulls and domestic third-party APIs"
+    "source": {
+      "kind": "cidr_fixed",
+      "cidr": "0.0.0.0/0"
+    },
+    "purpose": "app: egress 443 for image pulls and domestic third-party APIs",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "data_egress_vpc",
@@ -86,8 +131,13 @@
     "direction": "egress",
     "protocol": "all",
     "port": "-1/-1",
-    "source": {"kind": "cidr_var", "var": "vpc_cidr"},
-    "purpose": "data: egress inside VPC only"
+    "source": {
+      "kind": "cidr_var",
+      "var": "vpc_cidr"
+    },
+    "purpose": "data: egress inside VPC only",
+    "policy": "accept",
+    "priority": 1
   },
   {
     "rule": "bastion_egress_vpc",
@@ -95,7 +145,54 @@
     "direction": "egress",
     "protocol": "all",
     "port": "-1/-1",
-    "source": {"kind": "cidr_var", "var": "vpc_cidr"},
-    "purpose": "bastion: egress inside VPC only"
+    "source": {
+      "kind": "cidr_var",
+      "var": "vpc_cidr"
+    },
+    "purpose": "bastion: egress inside VPC only",
+    "policy": "accept",
+    "priority": 1
+  },
+  {
+    "rule": "app_egress_default_drop",
+    "group": "sg_app",
+    "direction": "egress",
+    "protocol": "all",
+    "port": "-1/-1",
+    "source": {
+      "kind": "cidr_fixed",
+      "cidr": "0.0.0.0/0"
+    },
+    "purpose": "app: default-deny all other egress (allows above match first)",
+    "policy": "drop",
+    "priority": 100
+  },
+  {
+    "rule": "data_egress_default_drop",
+    "group": "sg_data",
+    "direction": "egress",
+    "protocol": "all",
+    "port": "-1/-1",
+    "source": {
+      "kind": "cidr_fixed",
+      "cidr": "0.0.0.0/0"
+    },
+    "purpose": "data: default-deny all other egress (VPC allow matches first)",
+    "policy": "drop",
+    "priority": 100
+  },
+  {
+    "rule": "bastion_egress_default_drop",
+    "group": "sg_bastion",
+    "direction": "egress",
+    "protocol": "all",
+    "port": "-1/-1",
+    "source": {
+      "kind": "cidr_fixed",
+      "cidr": "0.0.0.0/0"
+    },
+    "purpose": "bastion: default-deny all other egress (VPC allow matches first)",
+    "policy": "drop",
+    "priority": 100
   }
 ]

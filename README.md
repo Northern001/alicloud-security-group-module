@@ -13,7 +13,7 @@
 ├── modules/security_group/
 │   ├── versions.tf        # Terraform >= 1.5；aliyun/alicloud >= 1.230, < 2.0
 │   ├── variables.tf       # vpc_id / vpc_cidr / lb_cidrs / admin_cidrs（含 validation）
-│   ├── main.tf            # 3 个安全组 + 11 条独立规则（均带 description）
+│   ├── main.tf            # 3 个安全组 + 14 条独立规则（均带 description）
 │   └── outputs.tf         # sg_app_id / sg_data_id / sg_bastion_id
 ├── examples/basic/
 │   ├── main.tf            # 虚构示例：module 调用 + provider
@@ -31,7 +31,7 @@
     ├── plan.json                     # terraform show -json tfplan.bin
     ├── plan_rules.csv                # 从 plan 提取的规则清单
     ├── rule_matrix.csv / .md         # 期望的规则矩阵表
-    └── plan_compare.txt              # 矩阵 vs plan 逐条对照（11/11 PASS）
+    └── plan_compare.txt              # 矩阵 vs plan 逐条对照（14/14 PASS）
 ```
 
 ## 变量
@@ -81,7 +81,7 @@ terraform plan -input=false -out=tfplan.bin
 # 生成规则对照证据
 terraform show -json tfplan.bin > plan.json
 py ../../scripts/check_plan.py --plan plan.json --matrix ../../scripts/rule_matrix.json
-# 期望：11/11 rule instances match; ALL PASS（同时断言 AC3）
+# 期望：14/14 rule instances match; ALL PASS（同时断言 AC3 与出站 default-deny）
 
 # 负例：admin_cidrs 含 0.0.0.0/0，期望 exit 1 并输出自定义错误
 terraform plan -input=false -var-file=invalid.admin_cidrs.tfvars
@@ -107,7 +107,7 @@ provider_installation {
 | 验收项 | 做法 | 证据 |
 |---|---|---|
 | 1. admin_cidrs 含 0.0.0.0/0 时 plan 失败并输出自定义错误 | `variables.tf` validation：`admin_cidrs must list the administration CIDRs explicitly and must not contain 0.0.0.0/0 or ::/0.` | `evidence/validation_block.txt`（exit 1）、`evidence/validation_block.png`（真实终端截图） |
-| 2. 规则矩阵表与 plan 输出逐条一致（附对照表） | `scripts/rule_matrix.json` 为期望；`check_plan.py` 从 plan JSON 逐条比对 group/方向/协议/端口/来源/描述 | `evidence/rule_matrix.md`、`evidence/plan_rules.csv`、`evidence/plan_compare.txt`（11/11 PASS） |
+| 2. 规则矩阵表与 plan 输出逐条一致（附对照表） | `scripts/rule_matrix.json` 为期望；`check_plan.py` 从 plan JSON 逐条比对 group/方向/协议/端口/来源/描述/policy/priority | `evidence/rule_matrix.md`、`evidence/plan_rules.csv`、`evidence/plan_compare.txt`（14/14 PASS） |
 | 3. sg_data 无任何公网来源入站 | 三条 sg_data 入站全部使用 `source_security_group_id`（无 CIDR 来源）；脚本断言 | `evidence/plan_compare.txt` 末尾 `PASS AC3` |
 | 4. terraform validate 与 tflint 通过（附输出） | 命令与版本写在证据文件头部，附退出码 | `evidence/terraform_validate.txt`、`evidence/tflint.txt` |
 
@@ -124,7 +124,7 @@ provider_installation {
 
 ## 实现说明与边界
 
-- **默认出站规则**：阿里云安全组创建时会自带一条「允许所有出站」的默认规则，安全组不支持 deny 规则，本模块通过声明式 egress 规则表达「只放行 VPC 内网段 + sg_app 放行 443」的策略；生产 apply 前需按一次性步骤删除该默认规则（控制台或 aliyun CLI `RevokeSecurityGroup`），否则默认放通仍生效。该步骤已在此注明，不属于本模块代码范围。
+- **出站 default-deny**：阿里云普通安全组自带一条不可见、不可删除的「允许所有出站」默认规则（《安全组规则》文档），因此本模块为三组各加一条 `policy = "drop"`、`priority = 100`、授权对象 `0.0.0.0/0` 的独立 egress 规则（`app_egress_default_drop` / `data_egress_default_drop` / `bastion_egress_default_drop`，均带 description）。放行规则优先级为 1，先于 drop 命中，最终出站策略为：三组只放行 VPC 内网段，sg_app 额外放行 443 出网。企业级安全组不支持以安全组为来源的规则，故 sg_data 入站维持安全组来源 + 出站 drop 的组合，不使用企业级安全组。无需任何 apply 后手工步骤。
 - **无真实凭据**：示例使用虚构 VPC/网段与假 AK，`plan` 不调用云 API；`apply` 需真实账号环境。
 - **无客户信息**：仓库内不包含任何客户名称、真实 IP、真实个人信息；示例网段使用 RFC 5737 文档网段与私有网段。
 - **对接点**：模块不依赖其他工单；如后续与其他模块集成，直接引用 `sg_app_id / sg_data_id / sg_bastion_id` 三个输出即可。

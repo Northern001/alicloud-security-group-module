@@ -153,3 +153,44 @@ resource "alicloud_security_group_rule" "bastion_egress_vpc" {
   priority          = 1
   description       = "bastion: egress inside VPC only"
 }
+
+# ---------------------------------------------------------------------------
+# Egress default-deny: normal (non-enterprise) security groups ship with an
+# invisible allow-all egress default that cannot be revoked, so each group
+# gets an explicit drop rule at priority 100 for 0.0.0.0/0. The allow rules
+# above (priority 1) match first, leaving VPC-internal traffic — plus 443
+# out for sg_app — as the only permitted egress.
+# ---------------------------------------------------------------------------
+
+resource "alicloud_security_group_rule" "app_egress_default_drop" {
+  type              = "egress"
+  ip_protocol       = "all"
+  port_range        = "-1/-1"
+  security_group_id = alicloud_security_group.sg_app.id
+  cidr_ip           = "0.0.0.0/0"
+  policy            = "drop"
+  priority          = 100
+  description       = "app: default-deny all other egress (allows above match first)"
+}
+
+resource "alicloud_security_group_rule" "data_egress_default_drop" {
+  type              = "egress"
+  ip_protocol       = "all"
+  port_range        = "-1/-1"
+  security_group_id = alicloud_security_group.sg_data.id
+  cidr_ip           = "0.0.0.0/0"
+  policy            = "drop"
+  priority          = 100
+  description       = "data: default-deny all other egress (VPC allow matches first)"
+}
+
+resource "alicloud_security_group_rule" "bastion_egress_default_drop" {
+  type              = "egress"
+  ip_protocol       = "all"
+  port_range        = "-1/-1"
+  security_group_id = alicloud_security_group.sg_bastion.id
+  cidr_ip           = "0.0.0.0/0"
+  policy            = "drop"
+  priority          = 100
+  description       = "bastion: default-deny all other egress (VPC allow matches first)"
+}

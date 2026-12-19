@@ -1,5 +1,4 @@
-$ terraform validate -no-color
-# Terraform v1.17.3
+$ terraform validate -no-color   # Terraform v1.17.3
 Success! The configuration is valid.
 
 exit code: 0
